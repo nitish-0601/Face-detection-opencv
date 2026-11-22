@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FaceVision AI — Real-Time Face Detection & Recognition System built with Python, OpenCV, NumPy & Live Browser Computer Vision Telemetry." />
+  <title>FaceVision AI — Real-Time Face Detection &amp; Recognition System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="fv-app">
+    <!-- Sticky MNC Header -->
+    <header class="fv-nav">
+      <div class="fv-nav-inner">
+        <div class="fv-brand">
+          <div class="fv-logo-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/></svg>
+          </div>
+          <div>
+            <span class="fv-brand-name">FaceVision <b>AI</b></span>
+            <small class="fv-brand-sub">Real-Time Face Detection &amp; Recognition</small>
+          </div>
+        </div>
+
+        <div class="fv-nav-pills">
+          <span id="engineBadge" class="fv-status-pill">
+            <span class="fv-dot"></span> Edge CV Pipeline Ready
+          </span>
+          <a href="https://github.com/nitish-0601/Face-detection-opencv" target="_blank" rel="noreferrer" class="fv-btn-outline-sm">GitHub</a>
+          <button id="themeToggle" class="fv-icon-btn" title="Toggle Light / Dark Theme" aria-label="Toggle theme">☀️</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="fv-main">
+      <!-- Top Telemetry KPI Strip -->
+      <section class="fv-kpi-row">
+        <div class="fv-kpi">
+          <span>Stream Rate</span>
+          <strong id="kpiFps">0.0 FPS</strong>
+          <small id="kpiMode">Standby</small>
+        </div>
+        <div class="fv-kpi">
+          <span>Frame Latency</span>
+          <strong id="kpiLatency">0.0 ms</strong>
+          <small>Preprocess + Match</small>
+        </div>
+        <div class="fv-kpi">
+          <span>Enrolled Identities</span>
+          <strong id="kpiEnrolled">0</strong>
+          <small>128-Dim L2 Vectors</small>
+        </div>
+        <div class="fv-kpi">
+          <span>Lighting Stability</span>
+          <strong id="kpiLight" class="text-emerald">98.4%</strong>
+          <small>CLAHE / Hist. Normalized</small>
+        </div>
+      </section>
+
+      <!-- Main 2-Column Workspace -->
+      <section class="fv-workspace">
+        <!-- Left: Live Camera / Demo Stage + 4-Stage Pipeline -->
+        <div class="fv-stage-col">
+          <div class="fv-card fv-viewport-card">
+            <div class="fv-card-head">
+              <div>
+                <h2>Live Vision Feed</h2>
+                <p id="feedSubtitle">Start your webcam, launch Interactive Demo Studio, or upload any portrait image.</p>
+              </div>
+              <div class="fv-mode-actions">
+                <button id="btnWebcam" class="fv-btn-primary">▶ Start Live Webcam</button>
+                <button id="btnDemo" class="fv-btn-accent">⚡ Interactive Demo Mode</button>
+                <label class="fv-btn-outline" for="photoUpload">📷 Upload Photo</label>
+                <input id="photoUpload" type="file" accept="image/*" hidden />
+                <button id="btnStop" class="fv-btn-danger" disabled>■ Stop</button>
+              </div>
+            </div>
+
+            <div class="fv-stage-box">
+              <video id="webcamVideo" autoplay playsinline muted hidden></video>
+              <canvas id="stageCanvas" width="760" height="440"></canvas>
+              <div id="stageOverlay" class="fv-stage-placeholder">
+                <div class="fv-reticle"></div>
+                <h3>Computer Vision Engine Ready</h3>
+                <p>Click <b>Start Live Webcam</b> for real-time camera recognition, or <b>Interactive Demo Mode</b> to test enrollment, lighting normalization &amp; live recognition instantly.</p>
+                <div class="fv-placeholder-btns">
+                  <button id="btnDemoHero" class="fv-btn-primary">⚡ Launch Interactive Demo</button>
+                  <button id="btnWebcamHero" class="fv-btn-outline">🎥 Enable Camera</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Controls Bar -->
+            <div class="fv-controls-bar">
+              <div class="fv-slider-group">
+                <label>Match Threshold: <b id="valThreshold">76%</b></label>
+                <input id="sliderThreshold" type="range" min="55" max="95" value="76" />
+              </div>
+              <div class="fv-slider-group">
+                <label>Lighting Test: <b id="valLighting">Balanced (0%)</b></label>
+                <input id="sliderLighting" type="range" min="-45" max="45" value="0" />
+              </div>
+              <label class="fv-switch">
+                <input id="toggleNorm" type="checkbox" checked />
+                <span>Auto Histogram Normalization</span>
+              </label>
+            </div>
+
+            <!-- Demo Subject Selector (Visible in Demo Mode) -->
+            <div id="demoBar" class="fv-demo-bar" hidden>
+              <span>Switch Demo Subject:</span>
+              <div id="demoSubjects" class="fv-demo-chips"></div>
+            </div>
+          </div>
+
+          <!-- Real-Time 4-Stage Computer Vision Preprocessing Inspector -->
+          <div class="fv-card">
+            <div class="fv-card-head">
+              <div>
+                <h3>Real-Time Preprocessing Pipeline Inspector</h3>
+                <p>Live visualization of the 4-stage OOP vision pipeline (<span class="mono">FramePreprocessor → FaceRecognizer</span>).</p>
+              </div>
+              <span class="fv-badge-indigo">128×128 ROI • 128-Dim Vector</span>
+            </div>
+            <div class="fv-pipeline-grid">
+              <div class="fv-pipe-cell">
+                <canvas id="pipeRaw" width="128" height="128"></canvas>
+                <b>1. Raw Face ROI</b>
+                <small>Detected bounding crop</small>
+              </div>
+              <div class="fv-pipe-cell">
+                <canvas id="pipeGray" width="128" height="128"></canvas>
+                <b>2. Grayscale Luma</b>
+                <small>BT.601 luminance matrix</small>
+              </div>
+              <div class="fv-pipe-cell">
+                <canvas id="pipeNorm" width="128" height="128"></canvas>
+                <b>3. Hist. Equalized</b>
+                <small>Lighting-invariant contrast</small>
+              </div>
+              <div class="fv-pipe-cell">
+                <canvas id="pipeFeat" width="128" height="128"></canvas>
+                <b>4. Feature Vector</b>
+                <small>8×8 Spatial + Sobel L2 Map</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Enrollment + Registry + Automated Logs -->
+        <div class="fv-side-col">
+          <!-- Face Enrollment Panel -->
+          <div class="fv-card">
+            <div class="fv-card-head">
+              <div>
+                <h3>Enroll New Identity</h3>
+                <p>Capture the currently detected face vector into the live recognition registry.</p>
+              </div>
+            </div>
+            <form id="enrollForm" class="fv-enroll-form">
+              <input id="enrollName" type="text" placeholder="Full Name (e.g. Nitish Sharma)" required />
+              <input id="enrollRole" type="text" placeholder="Role / ID (e.g. CSE-2027)" />
+              <button type="submit" class="fv-btn-primary fv-full">+ Capture &amp; Enroll Detected Face</button>
+            </form>
+            <div id="enrollFeedback" class="fv-feedback" hidden></div>
+          </div>
+
+          <!-- Enrolled Registry -->
+          <div class="fv-card">
+            <div class="fv-card-head">
+              <div>
+                <h3>Enrolled Face Registry</h3>
+                <p>Stored 128-dim L2-normalized embeddings</p>
+              </div>
+              <button id="btnClearRegistry" class="fv-btn-xs-outline">Reset</button>
+            </div>
+            <div id="registryList" class="fv-registry-list"></div>
+          </div>
+
+          <!-- Automated Frame & Recognition Log -->
+          <div class="fv-card fv-log-card">
+            <div class="fv-card-head">
+              <div>
+                <h3>Automated Recognition Log</h3>
+                <p>Deduplicated live detection telemetry</p>
+              </div>
+              <div class="fv-log-btns">
+                <button id="btnExportCsv" class="fv-btn-xs-primary">⬇ Export CSV</button>
+                <button id="btnClearLogs" class="fv-btn-xs-outline">Clear</button>
+              </div>
+            </div>
+            <div id="logStream" class="fv-log-stream"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modular Python + OpenCV OOP Architecture Showcase -->
+      <section class="fv-card fv-arch-card">
+        <div class="fv-card-head">
+          <div>
+            <h3>Python + OpenCV + NumPy Modular OOP Architecture</h3>
+            <p>Full backend source code included in <span class="mono">python/face_engine.py</span> &amp; <span class="mono">python/app.py</span> (Flask REST API).</p>
+          </div>
+          <span class="fv-badge-emerald">OOP Design Pattern</span>
+        </div>
+        <div class="fv-arch-grid">
+          <div class="fv-arch-step">
+            <span class="mono">Class 01</span>
+            <b>FramePreprocessor</b>
+            <p>Converts BGR frames to BT.601 grayscale, applies Gaussian denoising &amp; CLAHE lighting equalization, and standardizes face ROIs to 128×128.</p>
+          </div>
+          <div class="fv-arch-step">
+            <span class="mono">Class 02</span>
+            <b>FaceDetector</b>
+            <p>Runs OpenCV Haar Cascade multi-scale detection with configurable scaleFactor, minNeighbors, and minimum bounding box validation.</p>
+          </div>
+          <div class="fv-arch-step">
+            <span class="mono">Class 03</span>
+            <b>FaceRecognizer</b>
+            <p>Extracts 128-dim spatial intensity + Sobel gradient NumPy embeddings, L2-normalizes vectors, and matches via cosine similarity.</p>
+          </div>
+          <div class="fv-arch-step">
+            <span class="mono">Class 04</span>
+            <b>RecognitionLogger</b>
+            <p>Writes cooldown-deduplicated recognition events (timestamp, identity, confidence %, lighting %, latency ms) automatically to CSV.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="fv-footer">
+      <span>© 2026 FaceVision AI • Built by <b>Nitish Sharma</b> (B.Tech CSE)</span>
+      <span>Python • OpenCV • NumPy • Flask • Real-Time Computer Vision</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
